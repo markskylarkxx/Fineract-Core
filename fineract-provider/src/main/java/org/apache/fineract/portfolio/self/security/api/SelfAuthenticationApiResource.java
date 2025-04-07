@@ -35,10 +35,15 @@ import org.apache.fineract.infrastructure.security.api.AuthenticationApiResource
 import org.apache.fineract.infrastructure.security.api.AuthenticationApiResourceSwagger;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Component
+//@Component
+@RestController
 @ConditionalOnProperty("fineract.security.basicauth.enabled")
-@Path("/v1/self/authentication")
+//@Path("/v1/self/authentication")
+@RequestMapping("/v1/self/authentication")
 @Tag(name = "Self Authentication", description = "Authenticates the credentials provided and returns the set roles and permissions allowed")
 @RequiredArgsConstructor
 public class SelfAuthenticationApiResource {
@@ -46,14 +51,19 @@ public class SelfAuthenticationApiResource {
     private final AuthenticationApiResource authenticationApiResource;
 
     @POST
-    @Consumes({ MediaType.APPLICATION_JSON })
+   @Consumes({ MediaType.APPLICATION_JSON })
     @Produces({ MediaType.APPLICATION_JSON })
     @Operation(summary = "Verify authentication", description = "Authenticates the credentials provided and returns the set roles and permissions allowed.\n\n"
             + "Please visit this link for more info - https://fineract.apache.org/legacy-docs/apiLive.htm#selfbasicauth")
-    @RequestBody(required = true, content = @Content(schema = @Schema(implementation = AuthenticationApiResourceSwagger.PostAuthenticationRequest.class)))
+   @RequestBody(required = true, content = @Content(schema = @Schema(implementation = AuthenticationApiResourceSwagger.PostAuthenticationRequest.class)))
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK", content = @Content(schema = @Schema(implementation = SelfAuthenticationApiResourceSwagger.PostSelfAuthenticationResponse.class))) })
     public String authenticate(final String apiRequestBodyAsJson) {
         return this.authenticationApiResource.authenticate(apiRequestBodyAsJson, true);
     }
+
+//    //added this
+//    public String authenticate(@org.springframework.web.bind.annotation.RequestBody final AuthenticationApiResourceSwagger.PostAuthenticationRequest apiRequestBodyAsJson) {
+//        return this.authenticationApiResource.authenticate(apiRequestBodyAsJson, true);
+//    }
 }

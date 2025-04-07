@@ -35,7 +35,9 @@ public final class EncryptionUtil {
 
     private static SecureRandom random = new SecureRandom();
 
-    private EncryptionUtil() {}
+    private EncryptionUtil() {
+
+    }
 
     public static String encryptToBase64(@NotNull String cipherType, @NotNull String masterPassword, @NotNull String data) {
         try {
@@ -44,7 +46,6 @@ public final class EncryptionUtil {
             byte[] ivBytes = new byte[16];
             random.nextBytes(salt);
             random.nextBytes(ivBytes);
-
             IvParameterSpec iv = new IvParameterSpec(ivBytes);
 
             SecretKeySpec keySpec = generateKeySpec(masterPassword, salt);
@@ -63,6 +64,7 @@ public final class EncryptionUtil {
     }
 
     public static String decryptFromBase64(@NotNull String cipherType, @NotNull String masterPassword, @NotNull String encryptedData) {
+
         try {
             Cipher cipher = Cipher.getInstance(cipherType);
             byte[] rawData = Base64.getDecoder().decode(encryptedData);

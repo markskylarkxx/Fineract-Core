@@ -103,6 +103,7 @@
             <column name="comments" type="VARCHAR(150)"/>
         </createTable>
     </changeSet>
+
     <changeSet author="fineract" id="4">
         <createIndex indexName="fk_oltp_id" tableName="tenants">
             <column name="oltp_id"/>

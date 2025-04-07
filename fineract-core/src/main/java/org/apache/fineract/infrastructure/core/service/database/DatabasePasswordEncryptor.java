@@ -45,6 +45,7 @@ public class DatabasePasswordEncryptor implements PasswordEncryptor {
         }
         String masterPassword = args[0];
         String plainPassword = args[1];
+
         String encryptedPassword = EncryptionUtil.encryptToBase64(DEFAULT_ENCRYPTION, masterPassword, plainPassword);
         System.out.println(MessageFormat.format("The encrypted password: {0}", encryptedPassword));
         System.out.println(MessageFormat.format("The master password hash is: {0}", getPasswordHash(masterPassword)));
@@ -59,6 +60,7 @@ public class DatabasePasswordEncryptor implements PasswordEncryptor {
                 .map(FineractProperties.FineractTenantProperties::getEncryption).orElse(DEFAULT_ENCRYPTION);
         return EncryptionUtil.encryptToBase64(encryption, masterPassword, plainPassword);
     }
+
 
     @Override
     public String decrypt(String encryptedPassword) {

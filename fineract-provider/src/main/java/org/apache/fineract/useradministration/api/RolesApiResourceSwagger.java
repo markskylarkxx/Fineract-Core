@@ -74,6 +74,7 @@ final class RolesApiResourceSwagger {
         @Schema(example = "Another Role Name")
         public String name;
         @Schema(example = "A description outlining the purpose of this role in relation to the application.")
+
         public String description;
 
     }

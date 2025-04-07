@@ -22,6 +22,12 @@ import java.util.Properties;
 import org.apache.fineract.infrastructure.configuration.data.SMTPCredentialsData;
 import org.apache.fineract.infrastructure.configuration.service.ExternalServicesPropertiesReadPlatformService;
 import org.apache.fineract.infrastructure.core.domain.EmailDetail;
+import org.apache.fineract.infrastructure.core.jersey.JerseyConfig;
+import org.apache.fineract.infrastructure.core.service.migration.TenantPasswordEncryptionTask;
+import org.apache.fineract.infrastructure.security.domain.BasicPasswordEncodablePlatformUser;
+import org.apache.fineract.infrastructure.security.utils.EncryptionUtil;
+import org.apache.fineract.portfolio.client.api.ClientsApiResource;
+import org.apache.fineract.useradministration.api.RolesApiResource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -29,10 +35,9 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class GmailBackedPlatformEmailService implements PlatformEmailService {
-
     private final ExternalServicesPropertiesReadPlatformService externalServicesReadPlatformService;
-
     @Autowired
+
     public GmailBackedPlatformEmailService(final ExternalServicesPropertiesReadPlatformService externalServicesReadPlatformService) {
         this.externalServicesReadPlatformService = externalServicesReadPlatformService;
     }
@@ -52,6 +57,48 @@ public class GmailBackedPlatformEmailService implements PlatformEmailService {
 
     }
 
+//    @Override
+//    public void sendDefinedEmail(EmailDetail emailDetails) {
+//        final SMTPCredentialsData smtpCredentialsData = this.externalServicesReadPlatformService.getSMTPCredentials();
+//
+//        final String authuser = smtpCredentialsData.getUsername();
+//        final String authpwd = smtpCredentialsData.getPassword();
+//
+//        final JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
+//        mailSender.setHost(smtpCredentialsData.getHost()); // smtp.gmail.com
+//        mailSender.setPort(Integer.parseInt(smtpCredentialsData.getPort())); // 587
+//
+//        // Important: Enable less secure app access for the gmail account used in the following authentication
+//
+//        mailSender.setUsername(authuser); // use valid gmail address
+//        mailSender.setPassword(authpwd); // use password of the above gmail account
+//
+//        Properties props = mailSender.getJavaMailProperties();
+//        props.put("mail.transport.protocol", "smtp");
+//        props.put("mail.smtp.auth", "true");
+//        props.put("mail.debug", "true");
+//
+//        // these are the added lines
+//        props.put("mail.smtp.starttls.enable", "true");
+//        // props.put("mail.smtp.ssl.enable", "true");
+//
+//        props.put("mail.smtp.socketFactory.port", Integer.parseInt(smtpCredentialsData.getPort()));
+//        props.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");// NOSONAR
+//        props.put("mail.smtp.socketFactory.fallback", "true");
+//
+//        try {
+//            SimpleMailMessage message = new SimpleMailMessage();
+//            message.setFrom(smtpCredentialsData.getFromEmail()); // same email address used for the authentication
+//            message.setTo(emailDetails.getAddress());
+//            message.setSubject(emailDetails.getSubject());
+//            message.setText(emailDetails.getBody());
+//            mailSender.send(message);
+//
+//        } catch (Exception e) {
+//            throw new PlatformEmailSendException(e);
+//        }
+//    }
+
     @Override
     public void sendDefinedEmail(EmailDetail emailDetails) {
         final SMTPCredentialsData smtpCredentialsData = this.externalServicesReadPlatformService.getSMTPCredentials();
@@ -60,37 +107,31 @@ public class GmailBackedPlatformEmailService implements PlatformEmailService {
         final String authpwd = smtpCredentialsData.getPassword();
 
         final JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
-        mailSender.setHost(smtpCredentialsData.getHost()); // smtp.gmail.com
-        mailSender.setPort(Integer.parseInt(smtpCredentialsData.getPort())); // 587
+        mailSender.setHost(smtpCredentialsData.getHost()); // smtp.titan.email
+        mailSender.setPort(Integer.parseInt(smtpCredentialsData.getPort())); // 465
 
-        // Important: Enable less secure app access for the gmail account used in the following authentication
-
-        mailSender.setUsername(authuser); // use valid gmail address
-        mailSender.setPassword(authpwd); // use password of the above gmail account
+        mailSender.setUsername(authuser);
+        mailSender.setPassword(authpwd);
 
         Properties props = mailSender.getJavaMailProperties();
         props.put("mail.transport.protocol", "smtp");
         props.put("mail.smtp.auth", "true");
+        props.put("mail.smtp.starttls.enable", "false"); // ❌ Disable TLS
+        props.put("mail.smtp.ssl.enable", "true"); // ✅ Enable SSL
         props.put("mail.debug", "true");
-
-        // these are the added lines
-        props.put("mail.smtp.starttls.enable", "true");
-        // props.put("mail.smtp.ssl.enable", "true");
-
-        props.put("mail.smtp.socketFactory.port", Integer.parseInt(smtpCredentialsData.getPort()));
-        props.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");// NOSONAR
-        props.put("mail.smtp.socketFactory.fallback", "true");
 
         try {
             SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(smtpCredentialsData.getFromEmail()); // same email address used for the authentication
+            message.setFrom(smtpCredentialsData.getFromEmail());
             message.setTo(emailDetails.getAddress());
             message.setSubject(emailDetails.getSubject());
             message.setText(emailDetails.getBody());
             mailSender.send(message);
+            System.out.println("Email sent successfully!");
 
         } catch (Exception e) {
             throw new PlatformEmailSendException(e);
         }
     }
+
 }

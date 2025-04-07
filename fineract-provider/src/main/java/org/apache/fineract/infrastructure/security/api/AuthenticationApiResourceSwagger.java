@@ -20,12 +20,15 @@ package org.apache.fineract.infrastructure.security.api;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Collection;
+
+import lombok.Data;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 import org.apache.fineract.useradministration.data.RoleData;
 
 /**
  * Created by sanyam on 13/8/17.
  */
+@Data
 public final class AuthenticationApiResourceSwagger {
 
     private AuthenticationApiResourceSwagger() {
@@ -43,6 +46,26 @@ public final class AuthenticationApiResourceSwagger {
         public String username;
         @Schema(required = true, example = "password")
         public String password;
+       //added the below code....
+        // Getter for username
+        public String getUsername() {
+            return username;
+        }
+
+        // Setter for username
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        // Getter for password
+        public String getPassword() {
+            return password;
+        }
+
+        // Setter for password
+        public void setPassword(String password) {
+            this.password = password;
+        }
     }
 
     @Schema(description = "PostAuthenticationResponse")

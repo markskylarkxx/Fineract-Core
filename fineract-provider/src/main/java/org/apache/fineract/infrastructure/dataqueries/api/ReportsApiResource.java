@@ -43,6 +43,8 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.apache.fineract.commands.api.AuditsApiResource;
+import org.apache.fineract.commands.data.AuditData;
 import org.apache.fineract.commands.domain.CommandWrapper;
 import org.apache.fineract.commands.service.CommandWrapperBuilder;
 import org.apache.fineract.commands.service.PortfolioCommandSourceWritePlatformService;
@@ -54,6 +56,7 @@ import org.apache.fineract.infrastructure.dataqueries.data.ReportData;
 import org.apache.fineract.infrastructure.dataqueries.service.ReadReportingService;
 import org.apache.fineract.infrastructure.report.provider.ReportingProcessServiceProvider;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
+import org.apache.fineract.portfolio.products.api.ProductsApiResource;
 import org.springframework.stereotype.Component;
 
 @Path("/v1/reports")
@@ -123,7 +126,6 @@ public class ReportsApiResource {
     public String retrieveOfficeTemplate(@Context final UriInfo uriInfo) {
 
         this.context.authenticatedUser().validateHasReadPermission(RESOURCE_NAME_FOR_PERMISSIONS);
-
         final ReportData result = new ReportData();
         result.appendedTemplate(this.readReportingService.getAllowedParameters(),
                 this.reportingProcessServiceProvider.findAllReportingTypes());
@@ -131,6 +133,8 @@ public class ReportsApiResource {
         final ApiRequestJsonSerializationSettings settings = this.apiRequestParameterHelper.process(uriInfo.getQueryParameters());
         return this.toApiJsonSerializer.serialize(settings, result, RESPONSE_DATA_PARAMETERS);
     }
+
+
 
     @POST
     @Consumes({ MediaType.APPLICATION_JSON })

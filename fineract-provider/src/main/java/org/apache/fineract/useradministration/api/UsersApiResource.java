@@ -61,6 +61,7 @@ import org.apache.fineract.infrastructure.security.service.PlatformSecurityConte
 import org.apache.fineract.organisation.office.data.OfficeData;
 import org.apache.fineract.organisation.office.service.OfficeReadPlatformService;
 import org.apache.fineract.useradministration.data.AppUserData;
+import org.apache.fineract.useradministration.domain.AppUser;
 import org.apache.fineract.useradministration.service.AppUserReadPlatformService;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -71,7 +72,6 @@ import org.springframework.stereotype.Component;
 @Tag(name = "Users", description = "An API capability to support administration of application users.")
 @RequiredArgsConstructor
 public class UsersApiResource {
-
     /**
      * The set of parameters that are supported in response for {@link AppUserData}.
      */
@@ -168,6 +168,7 @@ public class UsersApiResource {
 
         return this.toApiJsonSerializer.serialize(result);
     }
+
 
     @PUT
     @Path("{userId}")

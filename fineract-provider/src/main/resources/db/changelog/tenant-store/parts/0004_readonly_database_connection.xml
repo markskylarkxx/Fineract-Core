@@ -23,6 +23,7 @@
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
     <changeSet author="fineract" id="add-readonly-database-connection-properties" context="tenant_store_db">
+
         <addColumn tableName="tenant_server_connections">
             <column name="readonly_schema_server" type="VARCHAR(100)"/>
         </addColumn>

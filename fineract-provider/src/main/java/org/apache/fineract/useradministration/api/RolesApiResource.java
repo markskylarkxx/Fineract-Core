@@ -54,9 +54,11 @@ import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.serialization.ApiRequestJsonSerializationSettings;
 import org.apache.fineract.infrastructure.core.serialization.DefaultToApiJsonSerializer;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
+import org.apache.fineract.portfolio.client.api.ClientsApiResource;
 import org.apache.fineract.useradministration.data.PermissionData;
 import org.apache.fineract.useradministration.data.RoleData;
 import org.apache.fineract.useradministration.data.RolePermissionsData;
+import org.apache.fineract.useradministration.domain.Role;
 import org.apache.fineract.useradministration.service.PermissionReadPlatformService;
 import org.apache.fineract.useradministration.service.RoleReadPlatformService;
 import org.springframework.stereotype.Component;
@@ -110,6 +112,8 @@ public class RolesApiResource {
         final ApiRequestJsonSerializationSettings settings = this.apiRequestParameterHelper.process(uriInfo.getQueryParameters());
         return this.toApiJsonSerializer.serialize(settings, roles, RESPONSE_DATA_PARAMETERS);
     }
+
+
 
     @POST
     @Consumes({ MediaType.APPLICATION_JSON })
@@ -240,6 +244,7 @@ public class RolesApiResource {
                 .updateRolePermissions(roleId) //
                 .withJson(apiRequestBodyAsJson) //
                 .build();
+
 
         final CommandProcessingResult result = this.commandsSourceWritePlatformService.logCommandSource(commandRequest);
 

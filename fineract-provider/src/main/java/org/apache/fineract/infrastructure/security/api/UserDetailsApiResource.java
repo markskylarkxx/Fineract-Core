@@ -38,6 +38,7 @@ import org.apache.fineract.infrastructure.security.constants.TwoFactorConstants;
 import org.apache.fineract.infrastructure.security.data.AuthenticatedOauthUserData;
 import org.apache.fineract.infrastructure.security.data.FineractJwtAuthenticationToken;
 import org.apache.fineract.infrastructure.security.service.SpringSecurityPlatformSecurityContext;
+import org.apache.fineract.portfolio.accounts.api.AccountsApiResource;
 import org.apache.fineract.useradministration.data.RoleData;
 import org.apache.fineract.useradministration.domain.AppUser;
 import org.apache.fineract.useradministration.domain.Role;
@@ -53,16 +54,19 @@ import org.springframework.stereotype.Component;
  */
 @Path("/v1/userdetails")
 @Component
-@ConditionalOnProperty("fineract.security.oauth.enabled")
+//@ConditionalOnProperty("fineract.security.oauth.enabled")
 @Tag(name = "Fetch authenticated user details", description = "")
 @RequiredArgsConstructor
 public class UserDetailsApiResource {
+
 
     private final ToApiJsonSerializer<AuthenticatedOauthUserData> apiJsonSerializerService;
     private final SpringSecurityPlatformSecurityContext springSecurityPlatformSecurityContext;
 
     @Value("${fineract.security.2fa.enabled}")
     private boolean twoFactorEnabled;
+
+
 
     @GET
     @Produces({ MediaType.APPLICATION_JSON })

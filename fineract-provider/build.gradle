@@ -27,8 +27,16 @@ apply plugin: 'io.swagger.core.v3.swagger-gradle-plugin'
 apply plugin: 'com.google.cloud.tools.jib'
 apply plugin: 'org.springframework.boot'
 apply plugin: 'se.thinkcode.cucumber-runner'
+//aded
+
+ext {
+    dbVersion = '1.5'  // or whichever version you need
+}
+
+
 
 check.dependsOn('cucumber')
+
 
 compileJava.doLast {
     def mainSS = sourceSets.main
@@ -112,14 +120,17 @@ dependencies {
     implementation 'org.mockito:mockito-junit-jupiter'
     implementation 'org.junit.jupiter:junit-jupiter-api'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    implementation 'org.liquibase:liquibase-core'
+   // implementation 'org.liquibase:liquibase-core'
+    //aded
+    implementation 'org.liquibase:liquibase-core:4.31.1'
+
 }
 
-apply from: 'dependencies.gradle'
+  apply from: 'dependencies.gradle'
 
 // Configuration for the modernizer plugin
 // https://github.com/andygoossens/gradle-modernizer-plugin
-modernizer {
+ modernizer {
     ignoreClassNamePatterns = [
         '.*AbstractPersistableCustom',
         '.*EntityTables',
@@ -156,9 +167,10 @@ if (!(project.hasProperty('env') && project.getProperty('env') == 'dev')) {
 // Configuration for SQL tasks
 // https://docs.groovy-lang.org/latest/html/api/groovy/sql/Sql.html
 import groovy.sql.Sql
-
-project.ext.mysqlUser='root'
-project.ext.mysqlPassword='mysql'
+project.ext.mysqlUser='doadmin'
+project.ext.mysqlPassword='AVNS_OBl9SGQbcNxuAV-YNMN'
+//project.ext.mysqlUser='root'
+//project.ext.mysqlPassword='letmein'
 project.ext.pgUser='root'
 project.ext.pgPassword='postgres'
 
@@ -211,7 +223,9 @@ task dropPGDB {
 task createMySQLDB {
     description= "Creates the MySQL Database. Needs database name to be passed (like: -PdbName=someDBname)"
     doLast {
-        def sql = Sql.newInstance( 'jdbc:mysql://localhost:3306/', mysqlUser, mysqlPassword, 'com.mysql.cj.jdbc.Driver' )
+      def sql = Sql.newInstance( 'jdbc:mysql://data-storage-bin-do-user-20535250-0.e.db.ondigitalocean.com:25060/', mysqlUser, mysqlPassword, 'com.mysql.cj.jdbc.Driver' )
+       //def sql = Sql.newInstance( 'jdbc:mysql://localhost:3306/', mysqlUser, mysqlPassword, 'com.mysql.cj.jdbc.Driver' )
+
         sql.execute( 'CREATE DATABASE '+"`$dbName` CHARACTER SET utf8mb4" )
     }
 }
@@ -239,6 +253,7 @@ bootRun {
 
     dependencies {
         implementation 'org.mariadb.jdbc:mariadb-java-client'
+        implementation 'mysql:mysql-connector-java:8.0.33'
         implementation 'org.postgresql:postgresql'
     }
 }
@@ -331,6 +346,9 @@ task migrateDatabase {
     }
 }
 
+
+
+
 cucumber {
     tags = 'not @ignore'
     main = 'io.cucumber.core.cli.Main'
@@ -371,6 +389,42 @@ processResources.dependsOn compileJava
 javadoc {
     dependsOn resolve
 }
+
+
+//added
+task migrateTenantSchema {
+    description = "Run Liquibase migrations on the tenant schema"
+    doLast {
+        // 1. Retrieve the tenant schema name from a project property (e.g., -PdbName=yourSchema)
+        def tenantSchema = project.hasProperty('dbName') ? project.getProperty('dbName') : null
+        if (!tenantSchema) {
+            throw new GradleException("Please specify -PdbName=<tenant_schema_name>")
+        }
+
+        // 2. Build the JDBC URL using the tenant schema name.
+        def dbUrl = "jdbc:mysql://localhost:3306/" + tenantSchema + "?useSSL=false"
+
+        // 3. Specify the path to the Liquibase changelog file that contains the migration scripts.
+        def changeLogFilePath = "fineract-provider/src/main/resources/db/changelog/tenant/changelog-master.xml"
+
+        // 4. Print out a message indicating which schema is being migrated.
+        println "Running Liquibase migration on schema: " + tenantSchema
+
+        // 5. Configure and run Liquibase:
+        liquibase {
+            activities {
+                main {
+                    changeLogFile changeLogFilePath
+                    url dbUrl
+                    username project.ext.mysqlUser
+                    password project.ext.mysqlPassword
+                    // Optionally, you can set contexts here with: contexts "tenant_db"
+                }
+            }
+        }
+    }
+}
+
 
 task devRun(type: org.springframework.boot.gradle.tasks.run.BootRun) {
     description = 'Runs the application quickly for development by skipping quality checks'

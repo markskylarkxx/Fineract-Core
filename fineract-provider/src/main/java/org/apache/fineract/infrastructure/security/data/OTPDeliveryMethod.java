@@ -28,5 +28,6 @@ import lombok.experimental.Accessors;
 public class OTPDeliveryMethod {
 
     private String name;
+
     private String target;
 }

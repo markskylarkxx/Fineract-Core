@@ -27,11 +27,16 @@ import lombok.RequiredArgsConstructor;
 import org.apache.fineract.infrastructure.campaigns.email.data.EmailMessageWithAttachmentData;
 import org.apache.fineract.infrastructure.configuration.data.SMTPCredentialsData;
 import org.apache.fineract.infrastructure.configuration.service.ExternalServicesPropertiesReadPlatformService;
+import org.apache.fineract.infrastructure.core.service.GmailBackedPlatformEmailService;
+import org.apache.fineract.portfolio.client.domain.ClientEnumerations;
+import org.apache.fineract.portfolio.loanaccount.api.LoansApiResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import software.amazon.awssdk.core.ClientType;
 
 @Service
 @RequiredArgsConstructor
@@ -78,6 +83,7 @@ public final class EmailMessageJobEmailServiceImpl implements EmailMessageJobEma
 
     }
 
+
     private Properties getJavaMailProperties(SMTPCredentialsData smtpCredentialsData, Properties properties) {
         properties.put("mail.smtp.starttls.enable", "true");
         properties.put("mail.transport.protocol", "smtp");
@@ -92,4 +98,27 @@ public final class EmailMessageJobEmailServiceImpl implements EmailMessageJobEma
         }
         return properties;
     }
+//private Properties getJavaMailProperties(SMTPCredentialsData smtpCredentialsData, Properties properties) {
+//    properties.put("mail.transport.protocol", "smtp");
+//    properties.put("mail.smtp.auth", "true");
+//    properties.put("mail.smtp.ssl.trust", smtpCredentialsData.getHost());
+//
+//    // Enable STARTTLS only if TLS is used
+//    if (smtpCredentialsData.isUseTLS()) {
+//        properties.put("mail.smtp.starttls.enable", "true");
+//    } else {
+//        properties.put("mail.smtp.ssl.enable", "false");
+//    }
+//
+//    // Configure for SSL if using port 465
+//    if ((smtpCredentialsData.getPort()).equals("465")) {
+//        properties.put("mail.smtp.starttls.enable", "false"); // Disable STARTTLS
+//        properties.put("mail.smtp.ssl.enable", "true"); // Enable SSL
+//        properties.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
+//        properties.put("mail.smtp.socketFactory.port", smtpCredentialsData.getPort());
+//    }
+//
+//    return properties;
+//}
+
 }

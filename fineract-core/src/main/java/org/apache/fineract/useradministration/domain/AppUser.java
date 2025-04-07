@@ -356,6 +356,8 @@ public class AppUser extends AbstractPersistableCustom<Long> implements Platform
             throw new NoAuthorizationException("User configured as the system user cannot be deleted");
         }
 
+
+
         this.deleted = true;
         this.enabled = false;
         this.accountNonExpired = false;

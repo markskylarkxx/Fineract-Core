@@ -19,11 +19,25 @@
     under the License.
 
 -->
+<!--<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"-->
+<!--                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"-->
+<!--                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">-->
+<!--    <changeSet author="fineract" id="1" context="tenant_store_db">-->
+<!--        <dropColumn tableName="tenant_server_connections" columnName="deadlock_max_retries" />-->
+<!--        <dropColumn tableName="tenant_server_connections" columnName="deadlock_max_retry_interval" />-->
+<!--    </changeSet>-->
+<!--</databaseChangeLog>-->
+
+<!--  added the line below-->
+
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
-    <changeSet author="fineract" id="1" context="tenant_store_db">
-        <dropColumn tableName="tenant_server_connections" columnName="deadlock_max_retries" />
-        <dropColumn tableName="tenant_server_connections" columnName="deadlock_max_retry_interval" />
+    <changeSet author="test" id="1" context="test">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="tenant_server_connections" columnName="test_column"/>
+        </preConditions>
+        <dropColumn tableName="tenant_server_connections" columnName="test_column"/>
     </changeSet>
 </databaseChangeLog>
+

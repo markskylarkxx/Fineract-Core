@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.infrastructure.security.api;
 
+import com.google.api.services.sqladmin.model.PasswordValidationPolicy;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
@@ -34,9 +35,12 @@ import lombok.RequiredArgsConstructor;
 import org.apache.fineract.commands.domain.CommandWrapper;
 import org.apache.fineract.commands.service.CommandWrapperBuilder;
 import org.apache.fineract.commands.service.PortfolioCommandSourceWritePlatformService;
+import org.apache.fineract.infrastructure.configuration.service.ExternalServicesPropertiesReadPlatformService;
+import org.apache.fineract.infrastructure.configuration.service.ExternalServicesPropertiesReadPlatformServiceImpl;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.serialization.DefaultToApiJsonSerializer;
 import org.apache.fineract.infrastructure.core.serialization.ToApiJsonSerializer;
+import org.apache.fineract.infrastructure.core.service.GmailBackedPlatformEmailService;
 import org.apache.fineract.infrastructure.security.data.AccessTokenData;
 import org.apache.fineract.infrastructure.security.data.OTPDeliveryMethod;
 import org.apache.fineract.infrastructure.security.data.OTPMetadata;
@@ -44,7 +48,13 @@ import org.apache.fineract.infrastructure.security.data.OTPRequest;
 import org.apache.fineract.infrastructure.security.domain.TFAccessToken;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
 import org.apache.fineract.infrastructure.security.service.TwoFactorService;
+import org.apache.fineract.portfolio.client.api.ClientsApiResource;
+import org.apache.fineract.useradministration.api.RolesApiResource;
+import org.apache.fineract.useradministration.data.RolePermissionsData;
 import org.apache.fineract.useradministration.domain.AppUser;
+import org.apache.fineract.useradministration.domain.AppUserPreviousPassword;
+import org.apache.fineract.useradministration.service.AppUserWritePlatformServiceJpaRepositoryImpl;
+import org.apache.fineract.useradministration.service.PasswordPreferencesWritePlatformServiceJpaRepositoryImpl;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -54,6 +64,8 @@ import org.springframework.stereotype.Component;
 @Tag(name = "Two Factor", description = "")
 @RequiredArgsConstructor
 public class TwoFactorApiResource {
+
+
 
     private final ToApiJsonSerializer<OTPMetadata> otpRequestSerializer;
     private final ToApiJsonSerializer<OTPDeliveryMethod> otpDeliveryMethodSerializer;
@@ -104,4 +116,5 @@ public class TwoFactorApiResource {
 
         return this.toApiJsonSerializer.serialize(result);
     }
+
 }

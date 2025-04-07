@@ -18,6 +18,10 @@
  */
 package org.apache.fineract.infrastructure.configuration.service;
 
+import org.apache.fineract.infrastructure.configuration.data.SMTPCredentialsData;
+import org.apache.fineract.infrastructure.security.api.TwoFactorApiResource;
+import org.apache.fineract.infrastructure.security.utils.EncryptionUtil;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -40,7 +44,6 @@ public final class ExternalServicesConstants {
     public static final String SMTP_USE_TLS = "useTLS";
     public static final String SMTP_FROM_EMAIL = "fromEmail";
     public static final String SMTP_FROM_NAME = "fromName";
-
     public static final String SMS_SERVICE_NAME = "MESSAGE_GATEWAY";
     public static final String SMS_HOST = "host_name";
     public static final String SMS_PORT = "port_number";
@@ -57,7 +60,6 @@ public final class ExternalServicesConstants {
         EXTERNAL_SERVICE_ID("external_service_id"), NAME("name"), VALUE("value");
 
         private final String value;
-
         ExternalservicePropertiesJSONinputParams(final String value) {
             this.value = value;
         }

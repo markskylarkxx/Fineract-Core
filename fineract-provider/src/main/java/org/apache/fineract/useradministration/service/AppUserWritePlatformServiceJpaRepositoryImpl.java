@@ -49,6 +49,7 @@ import org.apache.fineract.organisation.staff.domain.StaffRepositoryWrapper;
 import org.apache.fineract.portfolio.client.domain.Client;
 import org.apache.fineract.portfolio.client.domain.ClientRepositoryWrapper;
 import org.apache.fineract.useradministration.api.AppUserApiConstant;
+import org.apache.fineract.useradministration.api.UsersApiResource;
 import org.apache.fineract.useradministration.domain.AppUser;
 import org.apache.fineract.useradministration.domain.AppUserPreviousPassword;
 import org.apache.fineract.useradministration.domain.AppUserPreviousPasswordRepository;
@@ -253,7 +254,6 @@ public class AppUserWritePlatformServiceJpaRepositoryImpl implements AppUserWrit
 
         return currentPasswordToSaveAsPreview;
     }
-
     private Set<Role> assembleSetOfRoles(final String[] rolesArray) {
         final Set<Role> allRoles = new HashSet<>();
 

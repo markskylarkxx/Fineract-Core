@@ -6,9 +6,9 @@
  * to you under the Apache License, Version 2.0 (the
  * "License"); you may not use this file except in compliance
  * with the License. You may obtain a copy of the License at
- *
+ * <p>
  * http://www.apache.org/licenses/LICENSE-2.0
- *
+ * <p>
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -21,6 +21,7 @@ package org.apache.fineract.infrastructure.configuration.service;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collection;
+
 import lombok.RequiredArgsConstructor;
 import org.apache.fineract.infrastructure.campaigns.sms.data.MessageGatewayConfigurationData;
 import org.apache.fineract.infrastructure.configuration.data.ExternalServicesPropertiesData;
@@ -60,6 +61,43 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
         }
     }
 
+//    private static final class SMTPCredentialsDataExtractor implements ResultSetExtractor<SMTPCredentialsData> {
+//
+//        @Override
+//        public SMTPCredentialsData extractData(final ResultSet rs) throws SQLException, DataAccessException {
+//            String username = null;
+//            String password = null;
+//            String host = null;
+//            String port = "587";
+//            boolean useTLS = false;
+//            String fromEmail = null;
+//            String fromName = null;
+//
+//            while (rs.next()) {
+//                String name = rs.getString("name");
+//                String value = rs.getString("value");
+//
+//                if (ExternalServicesConstants.SMTP_USERNAME.equalsIgnoreCase(name)) {
+//                    username = value;
+//                } else if (ExternalServicesConstants.SMTP_PORT.equalsIgnoreCase(name)) {
+//                    port = value;
+//                } else if (ExternalServicesConstants.SMTP_PASSWORD.equalsIgnoreCase(name)) {
+//                    password = value;
+//                } else if (ExternalServicesConstants.SMTP_HOST.equalsIgnoreCase(name)) {
+//                    host = value;
+//                } else if (ExternalServicesConstants.SMTP_USE_TLS.equalsIgnoreCase(name)) {
+//                    useTLS = Boolean.parseBoolean(value);
+//                } else if (ExternalServicesConstants.SMTP_FROM_EMAIL.equalsIgnoreCase(name)) {
+//                    fromEmail = value;
+//                } else if (ExternalServicesConstants.SMTP_FROM_NAME.equalsIgnoreCase(name)) {
+//                    fromName = value;
+//                }
+//            }
+//            return new SMTPCredentialsData().setUsername(username).setPassword(password).setHost(host).setPort(port).setUseTLS(useTLS)
+//                    .setFromEmail(fromEmail).setFromName(fromName);
+//        }
+//    }
+
     private static final class SMTPCredentialsDataExtractor implements ResultSetExtractor<SMTPCredentialsData> {
 
         @Override
@@ -67,7 +105,7 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
             String username = null;
             String password = null;
             String host = null;
-            String port = "587";
+            String port = "465"; // Default port for Titan Email
             boolean useTLS = false;
             String fromEmail = null;
             String fromName = null;
@@ -78,12 +116,12 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
 
                 if (ExternalServicesConstants.SMTP_USERNAME.equalsIgnoreCase(name)) {
                     username = value;
-                } else if (ExternalServicesConstants.SMTP_PORT.equalsIgnoreCase(name)) {
-                    port = value;
                 } else if (ExternalServicesConstants.SMTP_PASSWORD.equalsIgnoreCase(name)) {
                     password = value;
                 } else if (ExternalServicesConstants.SMTP_HOST.equalsIgnoreCase(name)) {
                     host = value;
+                } else if (ExternalServicesConstants.SMTP_PORT.equalsIgnoreCase(name)) {
+                    port = value;
                 } else if (ExternalServicesConstants.SMTP_USE_TLS.equalsIgnoreCase(name)) {
                     useTLS = Boolean.parseBoolean(value);
                 } else if (ExternalServicesConstants.SMTP_FROM_EMAIL.equalsIgnoreCase(name)) {
@@ -92,8 +130,15 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
                     fromName = value;
                 }
             }
-            return new SMTPCredentialsData().setUsername(username).setPassword(password).setHost(host).setPort(port).setUseTLS(useTLS)
-                    .setFromEmail(fromEmail).setFromName(fromName);
+
+            return new SMTPCredentialsData()
+                    .setUsername(username)
+                    .setPassword(password)
+                    .setHost(host)
+                    .setPort(port)
+                    .setUseTLS(useTLS)
+                    .setFromEmail(fromEmail)
+                    .setFromName(fromName);
         }
     }
 
@@ -142,19 +187,56 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
         final ResultSetExtractor<S3CredentialsData> resultSetExtractor = new S3CredentialsDataExtractor();
         final String sql = "SELECT esp.name, esp.value FROM c_external_service_properties esp inner join c_external_service es on esp.external_service_id = es.id where es.name = '"
                 + ExternalServicesConstants.S3_SERVICE_NAME + "'";
-        final S3CredentialsData s3CredentialsData = this.jdbcTemplate.query(sql, resultSetExtractor, new Object[] {});
+        final S3CredentialsData s3CredentialsData = this.jdbcTemplate.query(sql, resultSetExtractor, new Object[]{});
         return s3CredentialsData;
     }
 
+    //    @Override
+//    public SMTPCredentialsData getSMTPCredentials() {
+//        // TODO Auto-generated method stub
+//        final ResultSetExtractor<SMTPCredentialsData> resultSetExtractor = new SMTPCredentialsDataExtractor();
+//        final String sql = "SELECT esp.name, esp.value FROM c_external_service_properties esp inner join c_external_service es on esp.external_service_id = es.id where es.name = '"
+//                + ExternalServicesConstants.SMTP_SERVICE_NAME + "'";
+//        final SMTPCredentialsData smtpCredentialsData = this.jdbcTemplate.query(sql, resultSetExtractor, new Object[] {});
+//
+//
+//
+//
+//
+//        return smtpCredentialsData;
+//    }
+    //used this
     @Override
     public SMTPCredentialsData getSMTPCredentials() {
-        // TODO Auto-generated method stub
+        // Construct the SQL query
+        final String sql = "SELECT esp.name, esp.value FROM c_external_service_properties esp " +
+                "INNER JOIN c_external_service es ON esp.external_service_id = es.id " +
+                "WHERE es.name = '" + ExternalServicesConstants.SMTP_SERVICE_NAME + "'";
+
+        // Print the SQL query for debugging
+        System.out.println("Executing SQL query: " + sql);
+
+        // Execute the query and extract SMTP credentials
         final ResultSetExtractor<SMTPCredentialsData> resultSetExtractor = new SMTPCredentialsDataExtractor();
-        final String sql = "SELECT esp.name, esp.value FROM c_external_service_properties esp inner join c_external_service es on esp.external_service_id = es.id where es.name = '"
-                + ExternalServicesConstants.SMTP_SERVICE_NAME + "'";
-        final SMTPCredentialsData smtpCredentialsData = this.jdbcTemplate.query(sql, resultSetExtractor, new Object[] {});
+        final SMTPCredentialsData smtpCredentialsData = this.jdbcTemplate.query(sql, resultSetExtractor, new Object[]{});
+
+        // Print the retrieved SMTP credentials for debugging
+        if (smtpCredentialsData != null) {
+            System.out.println("Retrieved SMTP Credentials:");
+            System.out.println("Host: " + smtpCredentialsData.getHost());
+            System.out.println("Port: " + smtpCredentialsData.getPort());
+            System.out.println("Username: " + smtpCredentialsData.getUsername());
+            System.out.println("Password: " + smtpCredentialsData.getPassword());
+            System.out.println("UseTLS: " + smtpCredentialsData.isUseTLS());
+            System.out.println("From Email: " + smtpCredentialsData.getFromEmail());
+            System.out.println("From Name: " + smtpCredentialsData.getFromName());
+        } else {
+            System.out.println("No SMTP credentials found.");
+        }
+
         return smtpCredentialsData;
     }
+
 
     @Override
     public MessageGatewayConfigurationData getSMSGateway() {
@@ -162,7 +244,7 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
         final String sql = "SELECT esp.name, esp.value FROM c_external_service_properties esp inner join c_external_service es on esp.external_service_id = es.id where es.name = '"
                 + ExternalServicesConstants.SMS_SERVICE_NAME + "'";
         final MessageGatewayConfigurationData messageGatewayConfigurationData = this.jdbcTemplate.query(sql, resultSetExtractor,
-                new Object[] {});
+                new Object[]{});
         return messageGatewayConfigurationData;
     }
 
@@ -172,19 +254,19 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
         switch (serviceName) {
             case "S3":
                 serviceNameToUse = ExternalServicesConstants.S3_SERVICE_NAME;
-            break;
+                break;
 
             case "SMTP":
                 serviceNameToUse = ExternalServicesConstants.SMTP_SERVICE_NAME;
-            break;
+                break;
 
             case "SMS":
                 serviceNameToUse = ExternalServicesConstants.SMS_SERVICE_NAME;
-            break;
+                break;
 
             case "NOTIFICATION":
                 serviceNameToUse = ExternalServicesConstants.NOTIFICATION_SERVICE_NAME;
-            break;
+                break;
 
             default:
                 throw new ExternalServiceConfigurationNotFoundException(serviceName);
@@ -222,8 +304,9 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
         final String sql = "SELECT esp.name, esp.value FROM c_external_service_properties esp inner join c_external_service es on esp.external_service_id = es.id where es.name = '"
                 + ExternalServicesConstants.NOTIFICATION_SERVICE_NAME + "'";
         final NotificationConfigurationData notificationConfigurationData = this.jdbcTemplate.query(sql, resultSetExtractor,
-                new Object[] {});
+                new Object[]{});
         return notificationConfigurationData;
     }
+
 
 }

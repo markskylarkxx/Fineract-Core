@@ -70,7 +70,6 @@ public class ChargesApiResource {
             "clientChargeCalculationTypeOptions", "clientChargeTimeTypeOptions"));
 
     private static final String RESOURCE_NAME_FOR_PERMISSIONS = "CHARGE";
-
     private final PlatformSecurityContext context;
     private final ChargeReadPlatformService readPlatformService;
     private final DefaultToApiJsonSerializer<ChargeData> toApiJsonSerializer;

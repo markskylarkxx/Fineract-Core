@@ -24,9 +24,12 @@ import org.apache.fineract.infrastructure.configuration.service.ExternalServices
 import org.apache.fineract.infrastructure.core.domain.EmailDetail;
 import org.apache.fineract.infrastructure.core.jersey.JerseyConfig;
 import org.apache.fineract.infrastructure.core.service.migration.TenantPasswordEncryptionTask;
+import org.apache.fineract.infrastructure.security.api.TwoFactorApiResource;
+import org.apache.fineract.infrastructure.security.command.InvalidateTFAccessTokenCommandHandler;
 import org.apache.fineract.infrastructure.security.domain.BasicPasswordEncodablePlatformUser;
 import org.apache.fineract.infrastructure.security.utils.EncryptionUtil;
 import org.apache.fineract.portfolio.client.api.ClientsApiResource;
+import org.apache.fineract.portfolio.client.domain.LegalForm;
 import org.apache.fineract.useradministration.api.RolesApiResource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
@@ -98,7 +101,6 @@ public class GmailBackedPlatformEmailService implements PlatformEmailService {
 //            throw new PlatformEmailSendException(e);
 //        }
 //    }
-
     @Override
     public void sendDefinedEmail(EmailDetail emailDetails) {
         final SMTPCredentialsData smtpCredentialsData = this.externalServicesReadPlatformService.getSMTPCredentials();
@@ -116,8 +118,20 @@ public class GmailBackedPlatformEmailService implements PlatformEmailService {
         Properties props = mailSender.getJavaMailProperties();
         props.put("mail.transport.protocol", "smtp");
         props.put("mail.smtp.auth", "true");
-        props.put("mail.smtp.starttls.enable", "false"); // ❌ Disable TLS
-        props.put("mail.smtp.ssl.enable", "true"); // ✅ Enable SSL
+//        props.put("mail.smtp.starttls.enable", "false"); // ❌ Disable TLS
+//        props.put("mail.smtp.ssl.enable", "true"); // ✅ Enable SSL
+        boolean useTLS = smtpCredentialsData.isUseTLS(); // ✅ correct
+
+        if (useTLS) {
+            props.put("mail.smtp.ssl.enable", "false");
+            props.put("mail.smtp.starttls.enable", "true");
+            props.put("mail.smtp.starttls.required", "true");
+        } else {
+            props.put("mail.smtp.ssl.enable", "false");
+            props.put("mail.smtp.starttls.enable", "false");
+        }
+
+
         props.put("mail.debug", "true");
 
         try {

@@ -19,7 +19,9 @@
 package org.apache.fineract.accounting.jobs.accountrunningbalanceupdate;
 
 import org.apache.fineract.accounting.journalentry.service.JournalEntryRunningBalanceUpdateService;
+import org.apache.fineract.infrastructure.campaigns.email.EmailApiConstants;
 import org.apache.fineract.infrastructure.jobs.service.JobName;
+import org.apache.fineract.infrastructure.security.filter.TenantAwareBasicAuthenticationFilter;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.job.builder.JobBuilder;
@@ -29,11 +31,11 @@ import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 public class AccountRunningBalanceUpdateConfig {
-
     @Autowired
     private JobRepository jobRepository;
     @Autowired
@@ -46,6 +48,8 @@ public class AccountRunningBalanceUpdateConfig {
         return new StepBuilder(JobName.ACCOUNTING_RUNNING_BALANCE_UPDATE.name(), jobRepository)
                 .tasklet(accountRunningBalanceUpdateTasklet(), transactionManager).build();
     }
+
+
 
     @Bean
     public Job accountRunningBalanceUpdateJob() {

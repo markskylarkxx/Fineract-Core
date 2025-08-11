@@ -42,13 +42,16 @@ import java.util.Collection;
 import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
+import org.apache.fineract.accounting.glaccount.api.GLAccountsApiResource;
 import org.apache.fineract.infrastructure.core.data.EnumOptionData;
 import org.apache.fineract.infrastructure.core.serialization.ToApiJsonSerializer;
 import org.apache.fineract.infrastructure.dataqueries.api.ReportsApiResource;
 import org.apache.fineract.infrastructure.security.constants.TwoFactorConstants;
 import org.apache.fineract.infrastructure.security.data.AuthenticatedUserData;
 import org.apache.fineract.infrastructure.security.service.SpringSecurityPlatformSecurityContext;
+import org.apache.fineract.portfolio.charge.api.ChargesApiResource;
 import org.apache.fineract.portfolio.client.service.ClientReadPlatformService;
+import org.apache.fineract.portfolio.paymenttype.api.PaymentTypeApiResource;
 import org.apache.fineract.useradministration.api.UsersApiResource;
 import org.apache.fineract.useradministration.data.RoleData;
 import org.apache.fineract.useradministration.domain.AppUser;
@@ -74,7 +77,6 @@ public class AuthenticationApiResource {
 
     @Value("${fineract.security.2fa.enabled}")
     private boolean twoFactorEnabled;
-
     public static class AuthenticateRequest {
 
         public String username;
@@ -87,7 +89,6 @@ public class AuthenticationApiResource {
     private final ToApiJsonSerializer<AuthenticatedUserData> apiJsonSerializerService;
     private final SpringSecurityPlatformSecurityContext springSecurityPlatformSecurityContext;
     private final ClientReadPlatformService clientReadPlatformService;
-
     @POST
     @PostMapping
     @Consumes({MediaType.APPLICATION_JSON})

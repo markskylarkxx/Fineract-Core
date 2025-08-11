@@ -88,7 +88,7 @@ resolve {
 }
 
 configurations {
-    providedRuntime // needed for Spring Boot executable WAR
+    providedRuntime
     providedCompile
     implementation
     testImplementation
@@ -123,6 +123,12 @@ dependencies {
    // implementation 'org.liquibase:liquibase-core'
     //aded
     implementation 'org.liquibase:liquibase-core:4.31.1'
+
+
+    compileOnly 'org.projectlombok:lombok:1.18.28'
+    annotationProcessor 'org.projectlombok:lombok:1.18.28'
+
+    testCompileOnly 'org.projectlombok:lombok:1.18.28'
 
 }
 

@@ -27,6 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.apache.fineract.accounting.accrual.serialization.AccrualAccountingDataValidator;
+import org.apache.fineract.commands.data.AuditData;
+import org.apache.fineract.commands.service.AuditReadPlatformService;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
@@ -37,7 +39,6 @@ import org.apache.fineract.portfolio.loanaccount.service.LoanAccrualsProcessingS
 
 @RequiredArgsConstructor
 public class AccrualAccountingWritePlatformServiceImpl implements AccrualAccountingWritePlatformService {
-
     private final LoanAccrualsProcessingService loanAccrualsProcessingService;
     private final AccrualAccountingDataValidator accountingDataValidator;
 
@@ -56,6 +57,8 @@ public class AccrualAccountingWritePlatformServiceImpl implements AccrualAccount
             throw new PlatformApiDataValidationException(dataValidationErrors, e);
         }
         return CommandProcessingResult.empty();
+
     }
+
 
 }
